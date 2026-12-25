@@ -26,7 +26,7 @@ chrono = { version = "0.4", features = ["serde"] }
 anyhow = "1"
 
 [profile.release]
-panic = "abort"
-codegen-units = 1
+panic = "unwind"
+codegen-units = 16
 opt-level = "s"
 strip = true

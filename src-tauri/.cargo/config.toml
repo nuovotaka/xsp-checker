@@ -1,3 +1,6 @@
+[build]
+rustc-wrapper = "../rustc-wrapper.sh"
+
 [target.aarch64-apple-darwin]
 rustflags = [
   "-L", "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib",
