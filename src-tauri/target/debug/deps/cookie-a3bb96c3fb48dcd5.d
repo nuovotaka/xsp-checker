@@ -1,0 +1,12 @@
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/deps/cookie-a3bb96c3fb48dcd5.d: /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/lib.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/builder.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/parse.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/jar.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/delta.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/same_site.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/expiration.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/prefix.rs
+
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/deps/libcookie-a3bb96c3fb48dcd5.rmeta: /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/lib.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/builder.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/parse.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/jar.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/delta.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/same_site.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/expiration.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/prefix.rs
+
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/lib.rs:
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/builder.rs:
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/parse.rs:
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/jar.rs:
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/delta.rs:
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/same_site.rs:
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/expiration.rs:
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/prefix.rs:

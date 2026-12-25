@@ -1,0 +1,5 @@
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/num-traits/1dc7112941bfebd4/out/build_script_build.d: /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/num-traits-0.2.19/build.rs
+
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/num-traits/1dc7112941bfebd4/out/build_script_build: /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/num-traits-0.2.19/build.rs
+
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/num-traits-0.2.19/build.rs:

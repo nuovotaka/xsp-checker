@@ -1,0 +1,9 @@
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/tokio-rustls/46034062579454b5/out/tokio_rustls-46034062579454b5.d: /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-rustls-0.26.6/src/lib.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-rustls-0.26.6/src/client.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-rustls-0.26.6/src/common/mod.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-rustls-0.26.6/src/common/handshake.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-rustls-0.26.6/src/server.rs
+
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/tokio-rustls/46034062579454b5/out/libtokio_rustls-46034062579454b5.rmeta: /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-rustls-0.26.6/src/lib.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-rustls-0.26.6/src/client.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-rustls-0.26.6/src/common/mod.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-rustls-0.26.6/src/common/handshake.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-rustls-0.26.6/src/server.rs
+
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-rustls-0.26.6/src/lib.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-rustls-0.26.6/src/client.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-rustls-0.26.6/src/common/mod.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-rustls-0.26.6/src/common/handshake.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-rustls-0.26.6/src/server.rs:

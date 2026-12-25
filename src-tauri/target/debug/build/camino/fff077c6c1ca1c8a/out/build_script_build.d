@@ -1,0 +1,5 @@
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/camino/fff077c6c1ca1c8a/out/build_script_build.d: /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/camino-1.2.6/build.rs
+
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/camino/fff077c6c1ca1c8a/out/build_script_build: /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/camino-1.2.6/build.rs
+
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/camino-1.2.6/build.rs:

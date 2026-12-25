@@ -1,0 +1,10 @@
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/tauri-runtime/3ede98523c472c6a/out/tauri_runtime-3ede98523c472c6a.d: /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.1/src/lib.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.1/src/dpi.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.1/src/monitor.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.1/src/webview.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.1/src/webview_permissions.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.1/src/window.rs
+
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/tauri-runtime/3ede98523c472c6a/out/libtauri_runtime-3ede98523c472c6a.rmeta: /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.1/src/lib.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.1/src/dpi.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.1/src/monitor.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.1/src/webview.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.1/src/webview_permissions.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.1/src/window.rs
+
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.1/src/lib.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.1/src/dpi.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.1/src/monitor.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.1/src/webview.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.1/src/webview_permissions.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-2.13.1/src/window.rs:

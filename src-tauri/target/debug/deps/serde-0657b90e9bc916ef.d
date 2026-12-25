@@ -1,0 +1,14 @@
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/deps/serde-0657b90e9bc916ef.d: /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs /Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/serde-a0018130e5770e90/out/private.rs
+
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/deps/libserde-0657b90e9bc916ef.rlib: /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs /Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/serde-a0018130e5770e90/out/private.rs
+
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/deps/libserde-0657b90e9bc916ef.rmeta: /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs /Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/serde-a0018130e5770e90/out/private.rs
+
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs:
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs:
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs:
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs:
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs:
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/serde-a0018130e5770e90/out/private.rs:
+
+# env-dep:OUT_DIR=/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/serde-a0018130e5770e90/out

@@ -1,0 +1,10 @@
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/version_check/51c4ef8bdeb551a3/out/version_check-51c4ef8bdeb551a3.d: /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/version_check-0.9.5/src/lib.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/version_check-0.9.5/src/version.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/version_check-0.9.5/src/channel.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/version_check-0.9.5/src/date.rs
+
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/version_check/51c4ef8bdeb551a3/out/libversion_check-51c4ef8bdeb551a3.rlib: /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/version_check-0.9.5/src/lib.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/version_check-0.9.5/src/version.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/version_check-0.9.5/src/channel.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/version_check-0.9.5/src/date.rs
+
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/version_check/51c4ef8bdeb551a3/out/libversion_check-51c4ef8bdeb551a3.rmeta: /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/version_check-0.9.5/src/lib.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/version_check-0.9.5/src/version.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/version_check-0.9.5/src/channel.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/version_check-0.9.5/src/date.rs
+
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/version_check-0.9.5/src/lib.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/version_check-0.9.5/src/version.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/version_check-0.9.5/src/channel.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/version_check-0.9.5/src/date.rs:

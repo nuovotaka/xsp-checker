@@ -1,0 +1,12 @@
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/cookie/9f39bedc9282c9a9/out/cookie-9f39bedc9282c9a9.d: /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/lib.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/builder.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/parse.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/jar.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/delta.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/same_site.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/expiration.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/prefix.rs
+
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/cookie/9f39bedc9282c9a9/out/libcookie-9f39bedc9282c9a9.rmeta: /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/lib.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/builder.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/parse.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/jar.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/delta.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/same_site.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/expiration.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/prefix.rs
+
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/lib.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/builder.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/parse.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/jar.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/delta.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/same_site.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/expiration.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/cookie-0.18.4/src/prefix.rs:

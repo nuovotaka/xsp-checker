@@ -1,0 +1,11 @@
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/phf/8ac56de37fbdf120/out/phf-8ac56de37fbdf120.d: /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/lib.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/map.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/ordered_map.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/ordered_set.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/set.rs
+
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/phf/8ac56de37fbdf120/out/libphf-8ac56de37fbdf120.rlib: /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/lib.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/map.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/ordered_map.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/ordered_set.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/set.rs
+
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/phf/8ac56de37fbdf120/out/libphf-8ac56de37fbdf120.rmeta: /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/lib.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/map.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/ordered_map.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/ordered_set.rs /tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/set.rs
+
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/lib.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/map.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/ordered_map.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/ordered_set.rs:
+/tmp/cargo_home_test/registry/src/index.crates.io-1949cf8c6b5b557f/phf-0.14.0/src/set.rs:
