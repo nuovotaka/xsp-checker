@@ -1,0 +1,11 @@
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/socket2/e2c45b904b6106db/out/socket2-e2c45b904b6106db.d: /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/lib.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sockaddr.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/socket.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sockref.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sys/unix.rs
+
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/socket2/e2c45b904b6106db/out/libsocket2-e2c45b904b6106db.rlib: /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/lib.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sockaddr.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/socket.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sockref.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sys/unix.rs
+
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/socket2/e2c45b904b6106db/out/libsocket2-e2c45b904b6106db.rmeta: /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/lib.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sockaddr.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/socket.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sockref.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sys/unix.rs
+
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/lib.rs:
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sockaddr.rs:
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/socket.rs:
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sockref.rs:
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sys/unix.rs:

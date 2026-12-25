@@ -1,0 +1,10 @@
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/cargo_toml/61a1f601a185b4c8/out/cargo_toml-61a1f601a185b4c8.d: /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/cargo_toml.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/afs.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/error.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/inheritable.rs
+
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/cargo_toml/61a1f601a185b4c8/out/libcargo_toml-61a1f601a185b4c8.rlib: /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/cargo_toml.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/afs.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/error.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/inheritable.rs
+
+/Users/taka_mbp/github/xsp-checker/src-tauri/target/debug/build/cargo_toml/61a1f601a185b4c8/out/libcargo_toml-61a1f601a185b4c8.rmeta: /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/cargo_toml.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/afs.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/error.rs /Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/inheritable.rs
+
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/cargo_toml.rs:
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/afs.rs:
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/error.rs:
+/Users/taka_mbp/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/inheritable.rs:
