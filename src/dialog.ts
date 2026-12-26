@@ -6,7 +6,7 @@ function open(message: string, buttons: { label: string; value: boolean; primary
   const dialog = document.createElement('dialog')
   dialog.className = 'm-auto rounded-xl p-5 w-80 shadow-xl backdrop:bg-black/40'
   const text = document.createElement('p')
-  text.className = 'text-sm text-gray-700 whitespace-pre-wrap mb-4'
+  text.className = 'text-sm text-gray-700 whitespace-pre-wrap break-all mb-4'
   text.textContent = message
   const row = document.createElement('div')
   row.className = 'flex justify-end gap-2'

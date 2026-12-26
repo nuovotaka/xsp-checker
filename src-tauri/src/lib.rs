@@ -1,11 +1,12 @@
 mod commands;
 mod db;
+mod export;
 mod feargreed;
 mod vix;
 
 use commands::{
     delete_order, fetch_fear_greed_cmd, fetch_vix_cmd, get_orders, save_order,
-    update_order_exit, AppState,
+    save_csv, update_order_exit, AppState,
 };
 use db::Db;
 use std::sync::Mutex;
@@ -46,6 +47,7 @@ pub fn run() {
             save_order,
             delete_order,
             update_order_exit,
+            save_csv,
             fetch_vix_cmd,
             fetch_fear_greed_cmd,
         ])

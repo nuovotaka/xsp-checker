@@ -100,3 +100,7 @@ test('資産保護は両戦略の合算で判定する', () => {
   assert.equal(status(open, 'one_position'), 'ng')
   assert.deepEqual(l.runProtectionChecks(orders, 'live', '2026-12').map(i => i.status), ['ok', 'ok', 'ok'])
 })
+
+test('CSVは引用符を二重にする', () => {
+  assert.equal(l.toCsv([['a', 'b"c,d'], [1, '']]), '\uFEFF"a","b""c,d"\n"1",""')
+})

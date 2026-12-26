@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { Order } from '../types'
 import { RULES } from '../types'
-import { calcMonthlyPnl, calcConsecutiveLosses, todayYearMonth, formatDate, calcPnl, commissionOf, isSpread } from '../logic'
+import { calcMonthlyPnl, calcConsecutiveLosses, todayYearMonth, formatDate, calcPnl, commissionOf, isSpread, toCsv } from '../logic'
+import { saveCsv } from '../api'
 import { notify, ask } from '../dialog'
 
 interface Props {
@@ -50,7 +51,7 @@ export default function OrderHistory({ orders, mode, onDelete, onExit }: Props) 
     setExitPrice(''); setExitDateJst(''); setExitTimeJst(''); setExitMemo('')
   }
 
-  function downloadCsv() {
+  async function downloadCsv() {
     const headers = ['ID', 'モード', '種別', 'エントリー日(JST)', 'エントリー日(EST)', '満期',
       'ショート', 'ロング', 'デルタ', 'クレジット', 'VIX', 'DTE', '最大損失', '判定',
       '返済日', '返済価格', '損益（手数料前）', '手数料', '純損益', 'メモ',
@@ -66,12 +67,12 @@ export default function OrderHistory({ orders, mode, onDelete, onExit }: Props) 
       o.support_price?.toFixed(2) ?? '', o.resistance_price?.toFixed(2) ?? '',
       isSpread(o) ? 'スプレッド' : 'シングル',
     ])
-    const csv = [headers, ...rows].map(r => r.map(v => `"${v}"`).join(',')).join('\n')
-    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url; a.download = `xsp_orders_${ym}.csv`; a.click()
-    URL.revokeObjectURL(url)
+    try {
+      const path = await saveCsv(`xsp_orders_${ym}.csv`, toCsv([headers, ...rows]))
+      if (path) notify(`CSVを保存しました\n${path}`)
+    } catch (e) {
+      notify(`CSVの保存に失敗しました: ${e}`)
+    }
   }
 
   return (

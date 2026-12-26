@@ -65,6 +65,19 @@ export async function updateOrderExit(
   return _localOrders[idx]
 }
 
+// ---- CSV出力 ----
+
+/** Macアプリは保存先のパスを返す。ブラウザーは通常のダウンロードになる */
+export async function saveCsv(fileName: string, content: string): Promise<string | null> {
+  // MacアプリのWebViewはリンクからのダウンロードができないので、Rust側で保存する
+  if (isTauri()) return tauriInvoke<string>('save_csv', { fileName, content })
+  const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url; a.download = fileName; a.click()
+  URL.revokeObjectURL(url)
+  return null
+}
+
 // ---- 外部データ取得 ----
 
 export async function fetchVix(): Promise<VixData> {

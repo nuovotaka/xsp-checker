@@ -3,7 +3,7 @@ use crate::feargreed::{fetch_fear_greed, FearGreedResult};
 use crate::vix::{fetch_vix, VixResult};
 use serde_json::Value;
 use std::sync::Mutex;
-use tauri::State;
+use tauri::{AppHandle, Manager, State};
 
 pub struct AppState {
     pub db: Mutex<Db>,
@@ -58,6 +58,17 @@ pub fn update_order_exit(
         .unwrap()
         .update_order_exit(id, exit)
         .map_err(|e| e.to_string())
+}
+
+// ---- CSV出力 ----
+
+/// ダウンロードフォルダに保存し、保存先のパスを返す
+#[tauri::command]
+pub fn save_csv(app: AppHandle, file_name: String, content: String) -> Result<String, String> {
+    let dir = app.path().download_dir().map_err(|e| e.to_string())?;
+    crate::export::write_csv(&dir, &file_name, &content)
+        .map(|path| path.display().to_string())
+        .map_err(|e| format!("{e:#}"))
 }
 
 // ---- 外部データ取得 ----

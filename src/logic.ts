@@ -50,6 +50,11 @@ export function parseLinePrice(input: string): { value?: number; error?: string 
   return { value }
 }
 
+/** ExcelでもUTF-8で開けるようBOMを付け、値の中の " は二重にする */
+export function toCsv(rows: unknown[][]): string {
+  return '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')
+}
+
 /** DTE計算: エントリー日（EST）から満期日まで（満期は米国時間の第3金曜日の市場終了） */
 export function calcDte(entryDateEst: string, expiry: string): number {
   const entry = new Date(entryDateEst + 'T00:00:00')
