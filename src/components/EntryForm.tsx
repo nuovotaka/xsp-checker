@@ -9,6 +9,7 @@ import {
   calcMonthlyPnl, todayYearMonth,
 } from '../logic'
 import CheckList from './CheckList'
+import { notify, ask } from '../dialog'
 
 interface Props {
   vixData: VixData | null
@@ -199,16 +200,16 @@ export default function EntryForm({ vixData, orders, onEntry }: Props) {
     pending: 'bg-gray-400 text-white',
   }
 
-  const handleEntry = () => {
+  const handleEntry = async () => {
     if (!entryDateJst || !entryDateEst || !expiry || !shortS || (!isSingle && !longS) || !creditN) {
-      alert('必須項目を入力してください')
+      notify('必須項目を入力してください')
       return
     }
     if (isSingle && linePrice.error) {
-      alert(`${lineLabel}: ${linePrice.error}`)
+      notify(`${lineLabel}: ${linePrice.error}`)
       return
     }
-    if (openOrder && !confirm('すでに保有中のポジションがあります。続けますか？')) return
+    if (openOrder && !await ask('すでに保有中のポジションがあります。続けますか？', '続ける')) return
 
     onEntry({
       spread_type: strategy,

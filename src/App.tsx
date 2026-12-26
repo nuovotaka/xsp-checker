@@ -7,6 +7,7 @@ import EntryForm from './components/EntryForm'
 import type { EntryData } from './components/EntryForm'
 import OrderHistory from './components/OrderHistory'
 import { isSpread } from './logic'
+import { notify } from './dialog'
 import RulesPanel from './components/RulesPanel'
 
 type Tab = 'check' | 'history' | 'rules'
@@ -69,17 +70,21 @@ export default function App() {
     try {
       const saved = await saveOrder(data)
       setOrders(prev => [saved, ...prev])
-      alert('エントリーを記録しました')
+      notify('エントリーを記録しました')
       setTab('history')
     } catch (e) {
-      alert(`記録に失敗しました: ${e}`)
+      notify(`記録に失敗しました: ${e}`)
     }
   }
 
   // 削除
   async function handleDelete(id: number) {
-    await deleteOrder(id)
-    setOrders(prev => prev.filter(o => o.id !== id))
+    try {
+      await deleteOrder(id)
+      setOrders(prev => prev.filter(o => o.id !== id))
+    } catch (e) {
+      notify(`削除に失敗しました: ${e}`)
+    }
   }
 
   // 返済

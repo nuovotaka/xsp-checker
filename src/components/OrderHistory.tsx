@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Order } from '../types'
 import { RULES } from '../types'
 import { calcMonthlyPnl, calcConsecutiveLosses, todayYearMonth, formatDate, calcPnl, commissionOf, isSpread } from '../logic'
+import { notify, ask } from '../dialog'
 
 interface Props {
   orders: Order[]
@@ -33,9 +34,9 @@ export default function OrderHistory({ orders, mode, onDelete, onExit }: Props) 
   }, 0)
 
   function handleExitSubmit(order: Order) {
-    if (!exitPrice || !exitDateJst) { alert('返済価格と日付を入力してください'); return }
+    if (!exitPrice || !exitDateJst) { notify('返済価格と日付を入力してください'); return }
     const price = parseFloat(exitPrice)
-    if (!(price >= 0)) { alert('返済価格は0以上で入力してください'); return }
+    if (!(price >= 0)) { notify('返済価格は0以上で入力してください'); return }
     const pnl = calcPnl(order, price)
     onExit({
       ...order,
@@ -295,7 +296,7 @@ function OrderCard({
 
       <div className="mt-2 flex justify-end">
         <button
-          onClick={() => { if (confirm('この記録を削除しますか？')) onDelete(order.id) }}
+          onClick={async () => { if (await ask('この記録を削除しますか？', '削除する')) onDelete(order.id) }}
           className="text-xs text-gray-400 hover:text-red-500 transition-colors"
         >
           この記録を削除
