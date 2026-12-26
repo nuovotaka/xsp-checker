@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Order } from '../types'
 import { RULES } from '../types'
-import { calcMonthlyPnl, calcConsecutiveLosses, todayYearMonth, formatDate } from '../logic'
+import { calcMonthlyPnl, calcConsecutiveLosses, todayYearMonth, formatDate, calcPnl, commissionOf, isSpread } from '../logic'
 
 interface Props {
   orders: Order[]
@@ -29,15 +29,14 @@ export default function OrderHistory({ orders, mode, onDelete, onExit }: Props) 
   const filteredOrders = orders.filter(o => o.mode === mode)
   const closedOrders = filteredOrders.filter(o => o.exit_date_jst)
   const totalPnl = closedOrders.reduce((sum, o) => {
-    const commission = o.commission ?? RULES.DEFAULT_COMMISSION
-    return sum + (o.pnl ?? 0) - commission
+    return sum + (o.pnl ?? 0) - commissionOf(o)
   }, 0)
 
   function handleExitSubmit(order: Order) {
     if (!exitPrice || !exitDateJst) { alert('返済価格と日付を入力してください'); return }
     const price = parseFloat(exitPrice)
-    const actualC = order.actual_credit ?? order.credit
-    const pnl = (actualC - price) * 100
+    if (!(price >= 0)) { alert('返済価格は0以上で入力してください'); return }
+    const pnl = calcPnl(order, price)
     onExit({
       ...order,
       exit_date_jst: `${exitDateJst} ${exitTimeJst}`,
@@ -53,15 +52,18 @@ export default function OrderHistory({ orders, mode, onDelete, onExit }: Props) 
   function downloadCsv() {
     const headers = ['ID', 'モード', '種別', 'エントリー日(JST)', 'エントリー日(EST)', '満期',
       'ショート', 'ロング', 'デルタ', 'クレジット', 'VIX', 'DTE', '最大損失', '判定',
-      '返済日', '返済価格', '損益（手数料前）', '手数料', '純損益', 'メモ']
+      '返済日', '返済価格', '損益（手数料前）', '手数料', '純損益', 'メモ',
+      'サポートライン', '抵抗ライン', '戦略']
     const rows = filteredOrders.map(o => [
       o.id, o.mode, o.option_type,
       o.entry_date_jst, o.entry_date_est, o.expiry,
-      o.short_strike, o.long_strike, o.delta, o.credit, o.vix, o.dte, o.max_loss, o.verdict,
+      o.short_strike, isSpread(o) ? o.long_strike : '', o.delta, o.credit, o.vix, o.dte, o.max_loss, o.verdict,
       o.exit_date_jst ?? '', o.exit_price ?? '',
-      o.pnl ?? '', o.commission ?? RULES.DEFAULT_COMMISSION,
-      o.pnl != null ? (o.pnl - (o.commission ?? RULES.DEFAULT_COMMISSION)).toFixed(2) : '',
+      o.pnl ?? '', commissionOf(o),
+      o.pnl != null ? (o.pnl - commissionOf(o)).toFixed(2) : '',
       o.memo ?? '',
+      o.support_price?.toFixed(2) ?? '', o.resistance_price?.toFixed(2) ?? '',
+      isSpread(o) ? 'スプレッド' : 'シングル',
     ])
     const csv = [headers, ...rows].map(r => r.map(v => `"${v}"`).join(',')).join('\n')
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })
@@ -199,11 +201,13 @@ function OrderCard({
   onExitSubmit, onExitCancel,
 }: CardProps) {
   const isClosed = !!order.exit_date_jst
-  const commission = order.commission ?? RULES.DEFAULT_COMMISSION
+  const commission = commissionOf(order)
+  const spread = isSpread(order)
   const pnlNet = isClosed ? (order.pnl ?? 0) - commission : null
 
-  const optionLabel = order.option_type === 'put' ? 'プット買い' : 'コール買い'
-  const strikeLabel = `${optionLabel} ${order.short_strike}`
+  const strikeLabel = spread
+    ? `プット売り ${order.short_strike}/${order.long_strike}`
+    : `${order.option_type === 'put' ? 'プット' : 'コール'}買い ${order.short_strike}`
 
   return (
     <div className={`border rounded-xl p-4 ${isClosed ? 'border-gray-200 bg-gray-50' : 'border-teal-200 bg-teal-50'}`}>
@@ -215,7 +219,7 @@ function OrderCard({
           <span className={`text-xs rounded-full px-2 py-0.5 ${order.mode === 'demo' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700'}`}>
             {order.mode === 'demo' ? 'デモ' : '実トレード'}
           </span>
-          <span className="text-xs bg-gray-100 text-gray-600 rounded-full px-2 py-0.5">シングル</span>
+          <span className="text-xs bg-gray-100 text-gray-600 rounded-full px-2 py-0.5">{spread ? 'スプレッド' : 'シングル'}</span>
           <span className="text-sm font-semibold">{strikeLabel}</span>
         </div>
         {pnlNet != null && (
@@ -228,12 +232,14 @@ function OrderCard({
       <div className="text-xs text-gray-500 space-y-1">
         <div>
           {order.entry_date_jst}（日本時間）／{order.entry_date_est}（米国東部時間） エントリー ・
-          支払いプレミアム {order.credit.toFixed(2)} ・ ライン {order.long_strike} ・
+          {spread ? '受取クレジット' : '支払いプレミアム'} {(order.actual_credit ?? order.credit).toFixed(2)} ・
           満期 {formatDate(order.expiry)} ・ 記録時の判定: {order.verdict}
         </div>
+        {order.support_price != null && <div>サポートライン価格 ${order.support_price.toFixed(2)}</div>}
+        {order.resistance_price != null && <div>抵抗ライン価格 ${order.resistance_price.toFixed(2)}</div>}
         {isClosed && (
           <div>
-            {order.exit_date_jst}（日本時間） 返済 ・ 売却価格 {order.exit_price}
+            {order.exit_date_jst}（日本時間） 返済 ・ {spread ? '買い戻し価格' : '売却価格'} {order.exit_price}
             {order.exit_memo && ` ・ ${order.exit_memo}`}
           </div>
         )}
@@ -263,7 +269,7 @@ function OrderCard({
                 className="w-full border border-gray-300 rounded px-2 py-1 text-xs" />
             </div>
             <div>
-              <label className="text-xs text-gray-500 block mb-1">売却価格（1株）</label>
+              <label className="text-xs text-gray-500 block mb-1">{spread ? '買い戻し価格（1株）' : '売却価格（1株）'}</label>
               <input type="number" step="0.01" value={exitPrice} onChange={e => onExitPriceChange(e.target.value)}
                 placeholder="例: 0.62"
                 className="w-full border border-gray-300 rounded px-2 py-1 text-xs" />

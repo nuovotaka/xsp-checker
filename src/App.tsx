@@ -6,6 +6,7 @@ import VixGauge from './components/VixGauge'
 import EntryForm from './components/EntryForm'
 import type { EntryData } from './components/EntryForm'
 import OrderHistory from './components/OrderHistory'
+import { isSpread } from './logic'
 import RulesPanel from './components/RulesPanel'
 
 type Tab = 'check' | 'history' | 'rules'
@@ -66,7 +67,7 @@ export default function App() {
   // エントリー処理
   async function handleEntry(data: EntryData) {
     try {
-      const saved = await saveOrder({ ...data, spread_type: 'single' })
+      const saved = await saveOrder(data)
       setOrders(prev => [saved, ...prev])
       alert('エントリーを記録しました')
       setTab('history')
@@ -83,7 +84,7 @@ export default function App() {
 
   // 返済
   async function handleExit(order: Order) {
-    if (!order.exit_date_jst || !order.exit_price) return
+    if (!order.exit_date_jst || order.exit_price == null) return
     try {
       const updated = await updateOrderExit(order.id, {
         exit_date_jst: order.exit_date_jst,
@@ -120,17 +121,12 @@ export default function App() {
 
       {/* 保有中バナー */}
       {openOrder && (
-        <div className={`flex items-center justify-between px-6 py-3 ${
-          openOrder.pnl == null
-            ? 'bg-red-700 text-white'
-            : 'bg-green-700 text-white'
-        }`}>
+        <div className="flex items-center justify-between px-6 py-3 bg-teal-700 text-white">
           <div className="font-semibold text-sm">
-            {openOrder.exit_date_jst ? '返済済み' : '見送り'} スプレッド
+            保有中（{openOrder.mode === 'demo' ? 'デモ' : '実トレード'}） {isSpread(openOrder) ? 'スプレッド' : 'シングル'}
           </div>
           <div className="text-sm">
-            DTE {openOrder.dte}日 ・ 最大損失 ${openOrder.max_loss.toFixed(0)} ・
-            利率 {(openOrder.credit * 100 / openOrder.max_loss).toFixed(2)}
+            満期 {openOrder.expiry} ・ 最大損失 ${openOrder.max_loss.toFixed(0)}
           </div>
         </div>
       )}
@@ -186,7 +182,7 @@ export default function App() {
             />
             <EntryForm
               vixData={vixData}
-              openOrder={openOrder}
+              orders={orders}
               onEntry={handleEntry}
             />
           </>

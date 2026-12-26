@@ -1,9 +1,53 @@
-import { RULES, FOMC_DATES, CheckItem, Order } from './types'
+import { RULES, FOMC_DATES } from './types'
+import type { CheckItem, Order, OptionType } from './types'
 
-/** 日付文字列（YYYY-MM-DD）が FOMC回避日かどうか */
-export function isFomcDate(dateEst: string): boolean {
-  const d = dateEst.slice(0, 10)
-  return FOMC_DATES.includes(d)
+/** ローカル日付を YYYY-MM-DD にする（toISOString はUTCになり日本では前日にずれる） */
+function toYmd(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
+
+/** エントリー日から days 日以内にある直近のFOMC日 */
+export function fomcWithin(dateEst: string, days: number): string | undefined {
+  return FOMC_DATES.find(f => {
+    const diff = calcDte(dateEst.slice(0, 10), f)
+    return diff >= 0 && diff <= days
+  })
+}
+
+type Position = Pick<Order, 'spread_type' | 'long_strike'>
+
+/** 以前の画面は、スプレッドも 'single'（ロング行使価格あり）として保存していた */
+export function isSpread(o: Position): boolean {
+  return o.spread_type === 'spread' || o.long_strike > 0
+}
+
+export function commissionOf(o: Position & { commission?: number | null }): number {
+  return o.commission ?? (isSpread(o) ? RULES.SPREAD_COMMISSION : RULES.SINGLE_COMMISSION)
+}
+
+/** 返済時の損益（手数料前・ドル）。スプレッドは売り、シングルは買い */
+export function calcPnl(
+  o: Position & { credit: number; actual_credit?: number | null },
+  exitPrice: number,
+): number {
+  const entry = o.actual_credit ?? o.credit
+  const diff = isSpread(o) ? entry - exitPrice : exitPrice - entry
+  return Math.round(diff * 10000) / 100
+}
+
+/**
+ * ライン価格の手入力を解釈する。未入力は value なし。
+ * 正の数で小数点以下2桁までのみ受け付ける。
+ */
+export function parseLinePrice(input: string): { value?: number; error?: string } {
+  const s = input.trim()
+  if (!s) return {}
+  const value = Number(s)
+  if (!/^\d+(\.\d{1,2})?$/.test(s) || !(value > 0) || !Number.isFinite(value)) {
+    return { error: '0より大きい数値を、小数点以下2桁までで入力してください（例: 512.37）' }
+  }
+  return { value }
 }
 
 /** DTE計算: エントリー日（EST）から満期日まで（満期は米国時間の第3金曜日の市場終了） */
@@ -39,7 +83,7 @@ export function calcStopLossPrice(credit: number): number {
 export function calc21DteDate(expiry: string): string {
   const exp = new Date(expiry + 'T00:00:00')
   exp.setDate(exp.getDate() - 21)
-  return exp.toISOString().slice(0, 10)
+  return toYmd(exp)
 }
 
 /** 満期選択: 月末（第3金曜日）優先、なければ週満期（直近の最終金曜日） */
@@ -54,7 +98,7 @@ export function getMonthlyExpiry(year: number, month: number): string {
     }
     d.setDate(d.getDate() + 1)
   }
-  return d.toISOString().slice(0, 10)
+  return toYmd(d)
 }
 
 /** 指定日からDTE_MIN〜DTE_MAX範囲の満期候補（月末優先）を返す */
@@ -77,10 +121,10 @@ export function suggestExpiry(entryDateEst: string): string {
   // 月末なければ週満期（金曜）を探す
   const d = new Date(minDate)
   while (d <= maxDate) {
-    if (d.getDay() === 5) return d.toISOString().slice(0, 10)
+    if (d.getDay() === 5) return toYmd(d)
     d.setDate(d.getDate() + 1)
   }
-  return minDate.toISOString().slice(0, 10)
+  return toYmd(minDate)
 }
 
 export interface CheckInput {
@@ -96,14 +140,15 @@ export interface CheckInput {
   shortAsk?: number
   longBid?: number
   longAsk?: number
-  useLiquidity: boolean
+  shortOi?: number
+  longOi?: number
 }
 
 export function runChecks(input: CheckInput): CheckItem[] {
   const {
     entryDateEst, expiry, shortStrike, longStrike,
     delta, credit, vix, sp500Ema,
-    shortBid, shortAsk, longBid, longAsk, useLiquidity,
+    shortBid, shortAsk, longBid, longAsk, shortOi, longOi,
   } = input
 
   const spreadWidth = shortStrike - longStrike
@@ -141,17 +186,12 @@ export function runChecks(input: CheckInput): CheckItem[] {
   })
 
   // 4. VIX
-  const vixInRange = vix >= RULES.VIX_MIN && vix <= RULES.VIX_MAX
-  const vixBest = vix >= RULES.VIX_BEST_MIN && vix <= RULES.VIX_BEST_MAX
+  const vixOk = vix >= RULES.VIX_MIN && vix <= RULES.VIX_MAX
   items.push({
     key: 'vix',
     label: 'VIX',
-    status: vixInRange ? 'ok' : vixBest ? 'ok' : 'ng',
-    detail: vixInRange
-      ? `${vix.toFixed(2)}（標準範囲 ${RULES.VIX_MIN}〜${RULES.VIX_MAX}）`
-      : vixBest
-        ? `${vix.toFixed(2)}（ベスト範囲 ${RULES.VIX_BEST_MIN}〜${RULES.VIX_BEST_MAX}）`
-        : `${vix.toFixed(2)}（範囲外 ${RULES.VIX_MIN}〜${RULES.VIX_MAX}）`,
+    status: vixOk ? 'ok' : 'ng',
+    detail: `${vix.toFixed(2)}（ルール: ${RULES.VIX_MIN}〜${RULES.VIX_MAX}）`,
   })
 
   // 5. 受け取りクレジット
@@ -173,51 +213,168 @@ export function runChecks(input: CheckInput): CheckItem[] {
   })
 
   // 7. FOMC
-  const fomc = isFomcDate(entryDateEst)
+  const fomc = fomcWithin(entryDateEst, RULES.FOMC_BLACKOUT_SPREAD)
   items.push({
     key: 'fomc',
     label: 'FOMC回避',
     status: fomc ? 'ng' : 'ok',
-    detail: fomc ? 'この日はFOMC発表日（エントリー見送り）' : 'FOMC発表日ではありません',
+    detail: fomc
+      ? `FOMC（${fomc}）の${RULES.FOMC_BLACKOUT_SPREAD}日前以降は新規休止`
+      : `${RULES.FOMC_BLACKOUT_SPREAD}日以内にFOMCはありません`,
   })
 
   // 8. S&P500 vs 20EMA
   items.push({
     key: 'sp500_ema',
     label: 'S&P500 vs 20EMA',
-    status: sp500Ema === 'above' ? 'ok' : sp500Ema === 'below' ? 'warn' : 'pending',
+    status: sp500Ema === 'above' ? 'ok' : sp500Ema === 'below' ? 'ng' : 'pending',
     detail: sp500Ema === 'above'
-      ? '終値が20EMAの上（強気）'
+      ? '終値が20EMAの上'
       : sp500Ema === 'below'
-        ? '終値が20EMAの下（注意）'
+        ? '終値が20EMAの下（スプレッドは見送り）'
         : '未確認',
   })
 
-  // 9. 流動性チェック（任意）
-  if (useLiquidity) {
-    const shortSpread = shortAsk != null && shortBid != null ? shortAsk - shortBid : null
-    const longSpread = longAsk != null && longBid != null ? longAsk - longBid : null
-    const shortMid = shortBid != null && shortAsk != null ? (shortBid + shortAsk) / 2 : null
-    const longMid = longBid != null && longAsk != null ? (longBid + longAsk) / 2 : null
-
-    const shortPct = shortMid != null && shortSpread != null && shortMid > 0 ? shortSpread / shortMid : null
-    const longPct = longMid != null && longSpread != null && longMid > 0 ? longSpread / longMid : null
-
-    const shortOk = shortPct != null ? shortPct <= 0.04 : null
-    const longOk = longPct != null ? longPct <= 0.04 : null
-    const allOk = shortOk === true && longOk === true
-
+  // 9. 流動性（週満期のみ）
+  if (isWeeklyExpiry(expiry)) {
+    const width = (bid?: number, ask?: number) =>
+      bid != null && ask != null && bid + ask > 0 ? (ask - bid) / ((bid + ask) / 2) : null
+    const legs = [
+      { name: 'ショート', oi: shortOi, pct: width(shortBid, shortAsk) },
+      { name: 'ロング', oi: longOi, pct: width(longBid, longAsk) },
+    ]
+    const ng = legs.some(l =>
+      (l.oi != null && l.oi < RULES.OI_MIN) || (l.pct != null && l.pct > RULES.BOOK_WIDTH_MAX))
+    const oiMissing = legs.some(l => l.oi == null)
+    const widthMissing = legs.some(l => l.pct == null)
     items.push({
       key: 'liquidity',
-      label: '流動性（板幅）',
-      status: allOk ? 'ok' : shortOk === null && longOk === null ? 'pending' : 'warn',
-      detail: shortPct != null
-        ? `ショート板幅: ${(shortPct * 100).toFixed(1)}%、ロング板幅: ${longPct != null ? (longPct * 100).toFixed(1) + '%' : '—'}（目安4%以内）`
-        : '板幅データ未入力',
+      label: '流動性（週満期）',
+      status: ng ? 'ng' : oiMissing ? 'pending' : widthMissing ? 'warn' : 'ok',
+      detail: legs.map(l =>
+        `${l.name} 建玉${l.oi ?? '—'}・板幅${l.pct == null ? '—' : (l.pct * 100).toFixed(1) + '%'}`,
+      ).join('、') + `（建玉${RULES.OI_MIN}以上・板幅${RULES.BOOK_WIDTH_MAX * 100}%以内）`,
     })
   }
 
   return items
+}
+
+/** 月満期（第3金曜日）でなければ週満期 */
+export function isWeeklyExpiry(expiry: string): boolean {
+  const [y, m] = expiry.split('-').map(Number)
+  return expiry !== getMonthlyExpiry(y, m)
+}
+
+/** ラインのすぐ外側の最初のストライク（XSPは$1刻み） */
+export function strikeForLine(optionType: OptionType, line: number): number {
+  return optionType === 'call' ? Math.floor(line) + 1 : Math.ceil(line) - 1
+}
+
+export interface SingleCheckInput {
+  optionType: OptionType
+  entryDateEst: string
+  expiry: string
+  strike: number
+  linePrice?: number
+  premium: number
+  vix: number
+  sp500Ema: string
+  triggerConfirmed: boolean
+}
+
+export function runSingleChecks(input: SingleCheckInput): CheckItem[] {
+  const { optionType, entryDateEst, expiry, strike, linePrice, vix, sp500Ema, triggerConfirmed } = input
+  const isCall = optionType === 'call'
+  const items: CheckItem[] = []
+
+  // スプレッド条件（20EMAの上＋VIX 15〜20）を満たしていない時だけ行う
+  const vixKnown = vix > 0
+  const vixInRange = vix >= RULES.VIX_MIN && vix <= RULES.VIX_MAX
+  const exec: CheckItem['status'] =
+    sp500Ema === 'below' || (vixKnown && !vixInRange) ? 'ok'
+      : sp500Ema === 'above' && vixKnown ? 'ng' : 'pending'
+  items.push({
+    key: 'exec',
+    label: '実行条件（スプレッドができない相場）',
+    status: exec,
+    detail: exec === 'ok' ? 'スプレッド条件を満たしていません'
+      : exec === 'ng' ? 'スプレッド条件を満たしています（シングルは見送り）'
+        : '20EMAとVIXを確認してください',
+  })
+
+  const wanted = isCall ? 'above' : 'below'
+  items.push({
+    key: 'ema',
+    label: '環境（日足20EMA）',
+    status: sp500Ema === 'unknown' ? 'pending' : sp500Ema === wanted ? 'ok' : 'ng',
+    detail: `${isCall ? 'コール' : 'プット'}は終値が20EMAの${isCall ? '上' : '下'}`,
+  })
+
+  items.push({
+    key: 'trigger',
+    label: 'トリガー（3分足）',
+    status: triggerConfirmed ? 'ok' : 'pending',
+    detail: isCall ? '直近の戻り高値の実体を終値で上抜け' : '直近の押し安値の実体を終値で下抜け',
+  })
+
+  const dte = calcDte(entryDateEst, expiry)
+  items.push({
+    key: 'dte',
+    label: 'エントリーDTE',
+    status: dte >= RULES.DTE_MIN && dte <= RULES.DTE_MAX ? 'ok' : 'ng',
+    detail: `${dte}日（ルール: ${RULES.DTE_MIN}〜${RULES.DTE_MAX}）`,
+  })
+
+  const expected = linePrice != null ? strikeForLine(optionType, linePrice) : null
+  items.push({
+    key: 'strike',
+    label: 'ストライク',
+    status: expected == null ? 'pending' : strike === expected ? 'ok' : 'ng',
+    detail: expected == null
+      ? `${isCall ? '抵抗' : 'サポート'}ライン価格を入力してください`
+      : `ラインのすぐ外側は ${expected}（入力 ${strike}）`,
+  })
+
+  const fomc = fomcWithin(entryDateEst, RULES.FOMC_BLACKOUT_SINGLE)
+  items.push({
+    key: 'fomc',
+    label: 'FOMC回避',
+    status: fomc ? 'ng' : 'ok',
+    detail: fomc
+      ? `${RULES.FOMC_BLACKOUT_SINGLE}日以内にFOMC（${fomc}）があります`
+      : `${RULES.FOMC_BLACKOUT_SINGLE}日以内にFOMCはありません`,
+  })
+
+  return items
+}
+
+/** 同時保有1本・月次損失上限・連敗（シングルとスプレッドの合算、デモ／実は別） */
+export function runProtectionChecks(orders: Order[], mode: 'demo' | 'live', yearMonth: string): CheckItem[] {
+  const open = orders.some(o => o.mode === mode && !o.exit_date_jst)
+  const monthPnl = calcMonthlyPnl(orders, yearMonth, mode)
+  const limit = RULES.CAPITAL * RULES.MONTHLY_LOSS_LIMIT_PCT
+  const losses = calcConsecutiveLosses(orders, mode)
+  return [
+    {
+      key: 'one_position',
+      label: '同時保有1本',
+      status: open ? 'ng' : 'ok',
+      detail: open ? '保有中のポジションがあります' : '保有中のポジションはありません',
+    },
+    {
+      key: 'monthly_loss',
+      label: '月の損失上限',
+      status: monthPnl <= -limit ? 'ng' : 'ok',
+      detail: `今月の実現損益 $${monthPnl.toFixed(2)}（上限 -$${limit}）`,
+    },
+    {
+      key: 'consecutive',
+      label: '連敗ストップ',
+      status: losses >= RULES.CONSECUTIVE_LOSS_STOP ? 'ng' : 'ok',
+      detail: `${losses}連敗（${RULES.CONSECUTIVE_LOSS_STOP}連敗で停止）`,
+    },
+  ]
 }
 
 /** 総合判定 */
@@ -237,8 +394,7 @@ export function calcMonthlyPnl(orders: Order[], yearMonth: string, mode: 'demo' 
       return o.exit_date_jst.slice(0, 7) === yearMonth
     })
     .reduce((sum, o) => {
-      const commission = o.commission ?? RULES.DEFAULT_COMMISSION
-      return sum + (o.pnl ?? 0) - commission
+      return sum + (o.pnl ?? 0) - commissionOf(o)
     }, 0)
 }
 
@@ -249,8 +405,7 @@ export function calcConsecutiveLosses(orders: Order[], mode: 'demo' | 'live' | '
     .sort((a, b) => (b.exit_date_jst ?? '').localeCompare(a.exit_date_jst ?? ''))
   let count = 0
   for (const o of closed) {
-    const commission = o.commission ?? RULES.DEFAULT_COMMISSION
-    if ((o.pnl ?? 0) - commission < 0) count++
+    if ((o.pnl ?? 0) - commissionOf(o) < 0) count++
     else break
   }
   return count
@@ -263,25 +418,12 @@ export function jstToEst(jstDatetime: string): string {
 }
 
 export function estToJst(estDatetime: string): string {
-  // EST/EDTを自動判定するため、America/New_YorkタイムゾーンとしてDateを作る
-  const d = new Date(estDatetime.replace(' ', 'T') + ':00')
-  // estDatetimeはローカルではなくAmerica/New_Yorkなので、Dateコンストラクタに渡す前にオフセット補正
-  // 正確には Intl.DateTimeFormat を使う
-  const offset = getESTOffset(d)
-  const estMs = d.getTime() - offset * 60 * 1000
-  const jst = new Date(estMs + 9 * 60 * 60 * 1000)
-  return jst.toISOString().slice(0, 16).replace('T', ' ')
-}
-
-function getESTOffset(d: Date): number {
-  // America/New_York のオフセット（分）を返す（ESTは-300、EDTは-240）
-  const formatter = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/New_York',
-    timeZoneName: 'short',
-  })
-  const parts = formatter.formatToParts(d)
-  const tzName = parts.find(p => p.type === 'timeZoneName')?.value ?? 'EST'
-  return tzName === 'EDT' ? -240 : -300
+  // 夏時間(-4)と標準時(-5)のうち、東部時間に戻して一致する方を使う
+  const at = (offset: string) => new Date(estDatetime.replace(' ', 'T') + ':00' + offset)
+  const edt = at('-04:00')
+  const d = edt.toLocaleString('sv-SE', { timeZone: 'America/New_York' }).slice(0, 16) === estDatetime
+    ? edt : at('-05:00')
+  return d.toLocaleString('sv-SE', { timeZone: 'Asia/Tokyo' }).slice(0, 16)
 }
 
 /** 今日の年月文字列（JST） */

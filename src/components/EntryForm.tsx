@@ -4,17 +4,20 @@ import { RULES } from '../types'
 import {
   calcDte, calcMaxLoss, calcCreditTarget, calc21DteDate,
   suggestExpiry, runChecks, overallVerdict, jstToEst, estToJst,
-  calcProfitTarget, calcStopLossPrice, formatDate,
+  calcProfitTarget, calcStopLossPrice, formatDate, parseLinePrice,
+  runSingleChecks, runProtectionChecks, strikeForLine, isWeeklyExpiry,
+  calcMonthlyPnl, todayYearMonth,
 } from '../logic'
 import CheckList from './CheckList'
 
 interface Props {
   vixData: VixData | null
-  openOrder: Order | null  // 保有中の注文（同時1本制限）
+  orders: Order[]
   onEntry: (data: EntryData) => void
 }
 
 export interface EntryData {
+  spread_type: 'single' | 'spread'
   mode: Mode
   option_type: OptionType
   entry_date_jst: string
@@ -36,11 +39,19 @@ export interface EntryData {
   actual_credit?: number
   commission?: number
   memo?: string
+  support_price?: number
+  resistance_price?: number
 }
 
-export default function EntryForm({ vixData, openOrder, onEntry }: Props) {
+export default function EntryForm({ vixData, orders, onEntry }: Props) {
+  const [strategy, setStrategy] = useState<'spread' | 'single'>('spread')
+  const [triggerConfirmed, setTriggerConfirmed] = useState(false)
+  const [shortOi, setShortOi] = useState('')
+  const [longOi, setLongOi] = useState('')
   const [mode, setMode] = useState<Mode>('demo')
-  const [optionType] = useState<OptionType>('put')
+  const [optionType, setOptionType] = useState<OptionType>('put')
+  const [supportPrice, setSupportPrice] = useState('')
+  const [resistancePrice, setResistancePrice] = useState('')
   const [tzMode, setTzMode] = useState<'JST' | 'EST'>('JST')
   const [entryDateJst, setEntryDateJst] = useState('')
   const [entryTimeJst, setEntryTimeJst] = useState('00:00')
@@ -53,12 +64,11 @@ export default function EntryForm({ vixData, openOrder, onEntry }: Props) {
   const [delta, setDelta] = useState<string>('0.28')
   const [credit, setCredit] = useState<string>('')
   const [vixOverride, setVixOverride] = useState<string>('')
-  const [sp500Ema, setSp500Ema] = useState<string>('above')
+  const [sp500Ema, setSp500Ema] = useState<string>('unknown')
   const [shortBid, setShortBid] = useState<string>('')
   const [shortAsk, setShortAsk] = useState<string>('')
   const [longBid, setLongBid] = useState<string>('')
   const [longAsk, setLongAsk] = useState<string>('')
-  const [useLiquidity, setUseLiquidity] = useState(false)
   const [actualCredit, setActualCredit] = useState<string>('')
   const [commission, setCommission] = useState<string>('')
   const [memo, setMemo] = useState<string>('')
@@ -114,39 +124,67 @@ export default function EntryForm({ vixData, openOrder, onEntry }: Props) {
     }
   }, [entryDateEst])
 
-  // 計算値
+  const isSingle = strategy === 'single'
+  const isCall = isSingle && optionType === 'call'
+  const lineLabel = isCall ? '抵抗ライン価格' : 'サポートライン価格'
+  const linePriceInput = isCall ? resistancePrice : supportPrice
+  const setLinePriceInput = isCall ? setResistancePrice : setSupportPrice
+  const linePrice = parseLinePrice(linePriceInput)
+
+  // 計算値（シングルの credit は支払うプレミアム、shortStrike は買うストライク）
   const shortS = parseFloat(shortStrike) || 0
-  const longS = parseFloat(longStrike) || 0
+  const longS = isSingle ? 0 : parseFloat(longStrike) || 0
   const creditN = parseFloat(credit) || 0
   const vixN = parseFloat(vixOverride) || 0
   const spreadWidth = shortS - longS
 
   const dte = entryDateEst && expiry ? calcDte(entryDateEst, expiry) : 0
-  const maxLoss = calcMaxLoss(spreadWidth, creditN)
+  const maxLoss = isSingle ? creditN * 100 : calcMaxLoss(spreadWidth, creditN)
   const creditTarget = calcCreditTarget(spreadWidth)
   const date21dte = expiry ? calc21DteDate(expiry) : ''
   const profitTarget = calcProfitTarget(creditN, parseFloat(actualCredit) || undefined)
   const stopLossPrice = calcStopLossPrice(creditN)
+  const weekly = !!expiry && isWeeklyExpiry(expiry)
+  const optionalNumber = (v: string) => v === '' ? undefined : Number(v)
 
-  const checks = (entryDateEst && expiry && shortS && creditN && vixN)
-    ? runChecks({
-      entryDateEst,
-      expiry,
-      shortStrike: shortS,
-      longStrike: longS,
-      delta: parseFloat(delta) || 0,
-      credit: creditN,
-      vix: vixN,
-      sp500Ema,
-      shortBid: parseFloat(shortBid) || undefined,
-      shortAsk: parseFloat(shortAsk) || undefined,
-      longBid: parseFloat(longBid) || undefined,
-      longAsk: parseFloat(longAsk) || undefined,
-      useLiquidity,
-    })
-    : []
+  const ready = entryDateEst && expiry && shortS && creditN && (isSingle || vixN)
+  const ruleChecks = !ready ? []
+    : isSingle
+      ? runSingleChecks({
+        optionType, entryDateEst, expiry, strike: shortS, linePrice: linePrice.value,
+        premium: creditN, vix: vixN, sp500Ema, triggerConfirmed,
+      })
+      : runChecks({
+        entryDateEst,
+        expiry,
+        shortStrike: shortS,
+        longStrike: longS,
+        delta: parseFloat(delta) || 0,
+        credit: creditN,
+        vix: vixN,
+        sp500Ema,
+        shortBid: optionalNumber(shortBid),
+        shortAsk: optionalNumber(shortAsk),
+        longBid: optionalNumber(longBid),
+        longAsk: optionalNumber(longAsk),
+        shortOi: optionalNumber(shortOi),
+        longOi: optionalNumber(longOi),
+      })
+  const yearMonth = todayYearMonth()
+  const checks = ready ? [...ruleChecks, ...runProtectionChecks(orders, mode, yearMonth)] : []
 
   const verdict = overallVerdict(checks)
+  const openOrder = orders.find(o => o.mode === mode && !o.exit_date_jst)
+
+  // 月の損失上限に届くシングルの売却価格（参考表示）
+  const lossRoom = RULES.CAPITAL * RULES.MONTHLY_LOSS_LIMIT_PCT + calcMonthlyPnl(orders, yearMonth, mode)
+  const limitPrice = creditN - (lossRoom - RULES.SINGLE_COMMISSION) / 100
+
+  const switchStrategy = (next: 'spread' | 'single') => {
+    if (next === strategy) return
+    setStrategy(next)
+    setShortStrike(''); setLongStrike(''); setCredit(''); setActualCredit(''); setAutoLong(true)
+  }
 
   const verdictLabel: Record<string, string> = {
     ok: 'エントリー可',
@@ -162,34 +200,41 @@ export default function EntryForm({ vixData, openOrder, onEntry }: Props) {
   }
 
   const handleEntry = () => {
-    if (!entryDateJst || !entryDateEst || !expiry || !shortS || !longS || !creditN) {
+    if (!entryDateJst || !entryDateEst || !expiry || !shortS || (!isSingle && !longS) || !creditN) {
       alert('必須項目を入力してください')
+      return
+    }
+    if (isSingle && linePrice.error) {
+      alert(`${lineLabel}: ${linePrice.error}`)
       return
     }
     if (openOrder && !confirm('すでに保有中のポジションがあります。続けますか？')) return
 
     onEntry({
+      spread_type: strategy,
       mode,
-      option_type: optionType,
+      option_type: isSingle ? optionType : 'put',
       entry_date_jst: `${entryDateJst} ${entryTimeJst}`,
       entry_date_est: `${entryDateEst} ${entryTimeEst}`,
       expiry,
       short_strike: shortS,
       long_strike: longS,
-      delta: parseFloat(delta) || 0,
+      delta: isSingle ? 0 : parseFloat(delta) || 0,
       credit: creditN,
       vix: vixN,
       dte,
       max_loss: maxLoss,
       verdict: verdictLabel[verdict],
       sp500_vs_20ema: sp500Ema,
-      short_bid: parseFloat(shortBid) || undefined,
-      short_ask: parseFloat(shortAsk) || undefined,
-      long_bid: parseFloat(longBid) || undefined,
-      long_ask: parseFloat(longAsk) || undefined,
+      short_bid: isSingle ? undefined : optionalNumber(shortBid),
+      short_ask: isSingle ? undefined : optionalNumber(shortAsk),
+      long_bid: isSingle ? undefined : optionalNumber(longBid),
+      long_ask: isSingle ? undefined : optionalNumber(longAsk),
       actual_credit: parseFloat(actualCredit) || undefined,
-      commission: parseFloat(commission) || undefined,
+      commission: optionalNumber(commission),
       memo: memo || undefined,
+      support_price: isSingle && !isCall ? linePrice.value : undefined,
+      resistance_price: isCall ? linePrice.value : undefined,
     })
   }
 
@@ -199,17 +244,37 @@ export default function EntryForm({ vixData, openOrder, onEntry }: Props) {
       <div className="flex-1 min-w-0 space-y-4">
         {/* 候補スプレッドの入力 */}
         <div className="bg-white rounded-xl border border-gray-200 p-5">
-          <h3 className="text-sm font-semibold text-gray-700 mb-4">候補スプレッドの入力</h3>
+          <h3 className="text-sm font-semibold text-gray-700 mb-4">候補の入力</h3>
 
-          {/* スプレッドタイプ（固定: シングル） */}
+          {/* 戦略 */}
           <div className="mb-4">
             <div className="flex gap-2 mb-2">
-              <button className="flex-1 py-2 rounded-lg bg-teal-600 text-white text-sm font-medium">
-                スプレッド
-              </button>
+              {(['spread', 'single'] as const).map(s => (
+                <button key={s} onClick={() => switchStrategy(s)} aria-pressed={strategy === s}
+                  className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors ${strategy === s ? 'bg-teal-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+                  {s === 'spread' ? 'スプレッド' : 'シングル'}
+                </button>
+              ))}
             </div>
-            <div className="text-xs text-gray-500 text-center">シングル（コール／フット買い）</div>
+            <div className="text-xs text-gray-500 text-center">
+              {isSingle ? 'コール／プット買い・1枚' : 'ブル・プット・スプレッド（プット売り）・1枚'}
+            </div>
           </div>
+
+          {/* 取引方向（シングルのみ） */}
+          {isSingle && (
+            <div className="mb-4">
+              <label className="text-xs font-medium text-gray-600 block mb-2">取引方向</label>
+              <div className="flex gap-2">
+                {(['put', 'call'] as const).map(t => (
+                  <button key={t} onClick={() => setOptionType(t)} aria-pressed={optionType === t}
+                    className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors ${optionType === t ? 'bg-teal-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+                    {t === 'put' ? 'プット買い' : 'コール買い'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* オプション価格のディレイ警告 */}
           <div className="flex items-center gap-2 bg-yellow-50 border border-yellow-200 rounded-lg px-3 py-2 mb-4">
@@ -263,15 +328,21 @@ export default function EntryForm({ vixData, openOrder, onEntry }: Props) {
               <div className="text-xs text-gray-400 mt-1">月満期（第3金曜日）を優先</div>
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-600 block mb-1">ショートの行使価格</label>
+              <label className="text-xs font-medium text-gray-600 block mb-1">{isSingle ? 'ストライク' : 'ショートの行使価格'}</label>
               <input type="number" value={shortStrike} onChange={e => setShortStrike(e.target.value)}
                 placeholder="例: 700"
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+              {isSingle && linePrice.value != null && (
+                <button onClick={() => setShortStrike(String(strikeForLine(optionType, linePrice.value!)))}
+                  className="text-xs text-teal-600 hover:underline mt-1">
+                  ラインのすぐ外側（{strikeForLine(optionType, linePrice.value)}）を入力
+                </button>
+              )}
             </div>
           </div>
 
           {/* ロング・デルタ */}
-          <div className="grid grid-cols-2 gap-3 mb-3">
+          {!isSingle && <div className="grid grid-cols-2 gap-3 mb-3">
             <div>
               <label className="text-xs font-medium text-gray-600 block mb-1">ロングの行使価格</label>
               <input type="number" value={longStrike} onChange={e => { setLongStrike(e.target.value); setAutoLong(false) }}
@@ -287,16 +358,33 @@ export default function EntryForm({ vixData, openOrder, onEntry }: Props) {
               <input type="number" step="0.01" min="0" max="1" value={delta} onChange={e => setDelta(e.target.value)}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
             </div>
-          </div>
+          </div>}
+
+          {/* サポート／抵抗ライン（シングルのみ・手入力・任意） */}
+          {isSingle && <div className="mb-3">
+            <label htmlFor="line-price" className="text-xs font-medium text-gray-600 block mb-1">{lineLabel}（USD・任意）</label>
+            <input id="line-price" type="text" inputMode="decimal" value={linePriceInput}
+              onChange={e => setLinePriceInput(e.target.value)}
+              placeholder="例: 512.37"
+              aria-invalid={!!linePrice.error}
+              className={`w-full border rounded-lg px-3 py-2 text-sm ${linePrice.error ? 'border-red-500' : 'border-gray-300'}`} />
+            <div className={`text-xs mt-1 ${linePrice.error ? 'text-red-600' : 'text-gray-400'}`}>
+              {linePrice.error ?? 'ご自身で判断した価格を記録します'}
+            </div>
+            <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer mt-2">
+              <input type="checkbox" checked={triggerConfirmed} onChange={e => setTriggerConfirmed(e.target.checked)} />
+              3分足のトリガーを確認した
+            </label>
+          </div>}
 
           {/* クレジット・VIX */}
           <div className="grid grid-cols-2 gap-3 mb-3">
             <div>
-              <label className="text-xs font-medium text-gray-600 block mb-1">クレジット（1株あたり）</label>
+              <label className="text-xs font-medium text-gray-600 block mb-1">{isSingle ? '支払いプレミアム（1株あたり）' : 'クレジット（1株あたり）'}</label>
               <input type="number" step="0.01" value={credit} onChange={e => setCredit(e.target.value)}
                 placeholder="例: 1.24"
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
-              <div className="text-xs text-gray-400 mt-1">中値付近の指値の目安。受け取る金額は×100</div>
+              <div className="text-xs text-gray-400 mt-1">{isSingle ? '支払う金額は×100' : '中値付近の指値の目安。受け取る金額は×100'}</div>
             </div>
             <div>
               <label className="text-xs font-medium text-gray-600 block mb-1">VIX（当日の値）</label>
@@ -316,41 +404,42 @@ export default function EntryForm({ vixData, openOrder, onEntry }: Props) {
             <label className="text-xs font-medium text-gray-600 block mb-1">S&amp;P500と20EMA（日足）</label>
             <select value={sp500Ema} onChange={e => setSp500Ema(e.target.value)}
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+              <option value="unknown">未確認</option>
               <option value="above">終値が20EMAの上</option>
               <option value="below">終値が20EMAの下</option>
-              <option value="unknown">未確認</option>
             </select>
           </div>
 
-          {/* 流動性（任意） */}
-          <div className="mb-4">
-            <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer mb-2">
-              <input type="checkbox" checked={useLiquidity} onChange={e => setUseLiquidity(e.target.checked)} />
-              流動性（遅満期を使うとき）bid/askも入力する（任意）
-            </label>
-            {useLiquidity && (
+          {/* 流動性（スプレッドの週満期のみ） */}
+          {!isSingle && weekly && (
+            <div className="mb-4">
+              <div className="text-xs text-gray-600 mb-2">週満期のため、各レッグの建玉と板幅を確認します</div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs text-gray-500 block mb-1">ショートの建玉 bid / ask</label>
+                  <label className="text-xs text-gray-500 block mb-1">ショートの bid / ask・建玉</label>
                   <div className="flex gap-1">
                     <input type="number" step="0.01" value={shortBid} onChange={e => setShortBid(e.target.value)}
-                      placeholder="bid" className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm" />
+                      placeholder="bid" className="flex-1 min-w-0 border border-gray-300 rounded px-2 py-1 text-sm" />
                     <input type="number" step="0.01" value={shortAsk} onChange={e => setShortAsk(e.target.value)}
-                      placeholder="ask" className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm" />
+                      placeholder="ask" className="flex-1 min-w-0 border border-gray-300 rounded px-2 py-1 text-sm" />
                   </div>
+                  <input type="number" min="0" step="1" value={shortOi} onChange={e => setShortOi(e.target.value)}
+                    placeholder="建玉" className="w-full border border-gray-300 rounded px-2 py-1 text-sm mt-1" />
                 </div>
                 <div>
-                  <label className="text-xs text-gray-500 block mb-1">ロングの建玉 bid / ask</label>
+                  <label className="text-xs text-gray-500 block mb-1">ロングの bid / ask・建玉</label>
                   <div className="flex gap-1">
                     <input type="number" step="0.01" value={longBid} onChange={e => setLongBid(e.target.value)}
-                      placeholder="bid" className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm" />
+                      placeholder="bid" className="flex-1 min-w-0 border border-gray-300 rounded px-2 py-1 text-sm" />
                     <input type="number" step="0.01" value={longAsk} onChange={e => setLongAsk(e.target.value)}
-                      placeholder="ask" className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm" />
+                      placeholder="ask" className="flex-1 min-w-0 border border-gray-300 rounded px-2 py-1 text-sm" />
                   </div>
+                  <input type="number" min="0" step="1" value={longOi} onChange={e => setLongOi(e.target.value)}
+                    placeholder="建玉" className="w-full border border-gray-300 rounded px-2 py-1 text-sm mt-1" />
                 </div>
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         {/* エントリー／返済処理 */}
@@ -368,18 +457,18 @@ export default function EntryForm({ vixData, openOrder, onEntry }: Props) {
           </div>
           <div className="grid grid-cols-2 gap-3 mb-3">
             <div>
-              <label className="text-xs font-medium text-gray-600 block mb-1">実際の約定クレジット（任意）</label>
+              <label className="text-xs font-medium text-gray-600 block mb-1">{isSingle ? '実際の約定プレミアム（任意）' : '実際の約定クレジット（任意）'}</label>
               <input type="number" step="0.01" value={actualCredit} onChange={e => setActualCredit(e.target.value)}
                 placeholder={creditN ? creditN.toFixed(2) : ''}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
-              <div className="text-xs text-gray-400 mt-1">未入力なら上のクレジットで記録します</div>
+              <div className="text-xs text-gray-400 mt-1">未入力なら上の価格で記録します</div>
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-600 block mb-1">建ての手数料（任意）</label>
+              <label className="text-xs font-medium text-gray-600 block mb-1">往復の手数料（任意）</label>
               <input type="number" step="0.01" value={commission} onChange={e => setCommission(e.target.value)}
-                placeholder="4.46"
+                placeholder={(isSingle ? RULES.SINGLE_COMMISSION : RULES.SPREAD_COMMISSION).toFixed(2)}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
-              <div className="text-xs text-gray-400 mt-1">未入力なら概算$4.46で損益を計算します</div>
+              <div className="text-xs text-gray-400 mt-1">未入力なら概算${isSingle ? RULES.SINGLE_COMMISSION : RULES.SPREAD_COMMISSION}で損益を計算します</div>
             </div>
           </div>
           <div className="mb-4">
@@ -403,13 +492,30 @@ export default function EntryForm({ vixData, openOrder, onEntry }: Props) {
           <div className="text-lg font-bold">{verdictLabel[verdict]}</div>
           {spreadWidth > 0 && (
             <div className="text-sm mt-1 opacity-90">
-              DTE {dte}日 ・ 最大損失 ${maxLoss.toFixed(0)} ・ 利率 {creditN && maxLoss > 0 ? (creditN * 100 / maxLoss).toFixed(2) : '—'}
+              DTE {dte}日 ・ 最大損失 ${maxLoss.toFixed(0)}
             </div>
           )}
         </div>
 
         {/* 主要数値 */}
-        {spreadWidth > 0 && creditN > 0 && (
+        {isSingle && creditN > 0 && (
+          <div className="bg-white rounded-xl border border-gray-200 p-4 text-sm space-y-2">
+            <div>
+              <div className="text-xs text-gray-500">支払うプレミアム（最大損失）</div>
+              <div className="text-2xl font-bold">${maxLoss.toFixed(0)}</div>
+            </div>
+            <div>
+              <div className="text-xs text-gray-500">月の損失上限に届く売却価格（参考）</div>
+              <div className="text-lg font-bold">
+                {lossRoom <= 0 ? '上限に到達済み'
+                  : limitPrice > 0 ? `${limitPrice.toFixed(2)}（-${((creditN - limitPrice) / creditN * 100).toFixed(0)}%）`
+                    : '全額を失っても届きません'}
+              </div>
+            </div>
+            <div className="text-xs text-gray-500">手仕舞い: 3分足20EMAを終値で逆向きに抜けたら次の足</div>
+          </div>
+        )}
+        {!isSingle && spreadWidth > 0 && creditN > 0 && (
           <div className="bg-white rounded-xl border border-gray-200 p-4 grid grid-cols-2 gap-3 text-sm">
             <div>
               <div className="text-xs text-gray-500">エントリー時DTE</div>
@@ -442,15 +548,15 @@ export default function EntryForm({ vixData, openOrder, onEntry }: Props) {
             <div>
               <div className="text-xs text-gray-500">手数料＋クレジット</div>
               <div className="text-xl font-bold">
-                {creditN > 0 ? ((creditN * 100 - RULES.DEFAULT_COMMISSION) / (creditN * 100) * 100).toFixed(1) : '—'}%
+                {creditN > 0 ? ((creditN * 100 - RULES.SPREAD_COMMISSION) / (creditN * 100) * 100).toFixed(1) : '—'}%
               </div>
-              <div className="text-xs text-gray-400">往復 ${RULES.DEFAULT_COMMISSION} で計算</div>
+              <div className="text-xs text-gray-400">往復 ${RULES.SPREAD_COMMISSION} で計算</div>
             </div>
           </div>
         )}
 
         {/* 残りDTE */}
-        {date21dte && (
+        {!isSingle && date21dte && (
           <div className="bg-white rounded-xl border border-gray-200 p-4 text-sm">
             <div className="text-xs text-gray-500 mb-2">エントリー後の残りDTE</div>
             <div className="flex items-baseline gap-3">

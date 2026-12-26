@@ -1,4 +1,4 @@
-use anyhow::{Context, Result};
+use anyhow::{ensure, Context, Result};
 use rusqlite::{Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -34,6 +34,8 @@ pub struct Order {
     pub exit_memo: Option<String>,
     pub pnl: Option<f64>,
     pub created_at: String,
+    pub support_price: Option<f64>,
+    pub resistance_price: Option<f64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -60,6 +62,8 @@ pub struct NewOrder {
     pub actual_credit: Option<f64>,
     pub commission: Option<f64>,
     pub memo: Option<String>,
+    pub support_price: Option<f64>,
+    pub resistance_price: Option<f64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -69,6 +73,32 @@ pub struct ExitData {
     pub exit_price: f64,
     pub exit_memo: Option<String>,
     pub pnl: f64,
+}
+
+/// 価格はドル単位で小数点以下2桁まで。正の有限値のみ受け付け、セントに丸めて返す
+fn normalize_price(price: Option<f64>) -> Result<Option<f64>> {
+    let Some(value) = price else { return Ok(None) };
+    let cents = value * 100.0;
+    ensure!(
+        value.is_finite() && value > 0.0 && (cents - cents.round()).abs() < 1e-6,
+        "ライン価格は0より大きく、小数点以下2桁までで入力してください: {value}"
+    );
+    Ok(Some(cents.round() / 100.0))
+}
+
+fn add_column_if_missing(conn: &Connection, name: &str, sql_type: &str) -> Result<()> {
+    let exists: bool = conn
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM pragma_table_info('orders') WHERE name = ?1)",
+            [name],
+            |row| row.get(0),
+        )
+        .context("テーブル定義の確認失敗")?;
+    if !exists {
+        conn.execute_batch(&format!("ALTER TABLE orders ADD COLUMN {name} {sql_type};"))
+            .with_context(|| format!("列の追加に失敗: {name}"))?;
+    }
+    Ok(())
 }
 
 pub struct Db {
@@ -121,6 +151,10 @@ impl Db {
         )
         .context("テーブル作成失敗")?;
 
+        // 後から追加した列。新規DB・既存DBとも末尾に NULL 可の列として追加する
+        add_column_if_missing(&conn, "support_price", "REAL")?;
+        add_column_if_missing(&conn, "resistance_price", "REAL")?;
+
         Ok(Self { conn })
     }
 
@@ -162,6 +196,8 @@ impl Db {
                     exit_memo: row.get(26)?,
                     pnl: row.get(27)?,
                     created_at: row.get(28)?,
+                    support_price: row.get("support_price")?,
+                    resistance_price: row.get("resistance_price")?,
                 })
             })
             .context("クエリ実行失敗")?
@@ -172,16 +208,24 @@ impl Db {
     }
 
     pub fn save_order(&self, order: NewOrder) -> Result<Order> {
+        // 取引方向に該当するラインだけを保存する
+        let (support_price, resistance_price) = match (order.spread_type.as_str(), order.option_type.as_str()) {
+            ("spread", _) => (None, None),
+            (_, "call") => (None, normalize_price(order.resistance_price)?),
+            _ => (normalize_price(order.support_price)?, None),
+        };
+
         self.conn.execute(
             "INSERT INTO orders (
                 mode, spread_type, option_type,
                 entry_date_jst, entry_date_est, expiry,
                 short_strike, long_strike, delta, credit, vix, dte, max_loss, verdict,
                 sp500_vs_20ema, short_bid, short_ask, long_bid, long_ask,
-                actual_credit, commission, memo
+                actual_credit, commission, memo,
+                support_price, resistance_price
             ) VALUES (
                 ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14,
-                ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22
+                ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23, ?24
             )",
             rusqlite::params![
                 order.mode, order.spread_type, order.option_type,
@@ -191,6 +235,7 @@ impl Db {
                 order.sp500_vs_20ema, order.short_bid, order.short_ask,
                 order.long_bid, order.long_ask,
                 order.actual_credit, order.commission, order.memo,
+                support_price, resistance_price,
             ],
         )
         .context("INSERT失敗")?;
@@ -256,9 +301,125 @@ impl Db {
                     exit_memo: row.get(26)?,
                     pnl: row.get(27)?,
                     created_at: row.get(28)?,
+                    support_price: row.get("support_price")?,
+                    resistance_price: row.get("resistance_price")?,
                 })
             })
             .optional()
             .context("SELECT失敗")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn temp_db(name: &str) -> PathBuf {
+        let path = std::env::temp_dir().join(format!("xsp-test-{}-{name}.db", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        path
+    }
+
+    fn new_order(option_type: &str, extra: serde_json::Value) -> NewOrder {
+        let mut v = json!({
+            "mode": "demo", "spread_type": "single", "option_type": option_type,
+            "entry_date_jst": "2026-12-26 23:00", "entry_date_est": "2026-12-26 09:00",
+            "expiry": "2027-02-19", "short_strike": 700.0, "long_strike": 695.0,
+            "delta": 0.28, "credit": 1.7, "vix": 17.0, "dte": 55, "max_loss": 330.0,
+            "verdict": "ok", "memo": "keep"
+        });
+        for (k, val) in extra.as_object().unwrap() {
+            v[k] = val.clone();
+        }
+        serde_json::from_value(v).unwrap()
+    }
+
+    fn exit() -> ExitData {
+        ExitData {
+            exit_date_jst: "2027-01-05 23:00".into(),
+            exit_date_est: "".into(),
+            exit_price: 0.8,
+            exit_memo: None,
+            pnl: 90.0,
+        }
+    }
+
+    #[test]
+    fn saves_line_price_and_keeps_it_after_exit_and_reopen() {
+        let path = temp_db("save");
+        let db = Db::open(path.clone()).unwrap();
+        let put = db.save_order(new_order("put", json!({"support_price": 512.37}))).unwrap();
+        let call = db.save_order(new_order("call", json!({"resistance_price": 0.29}))).unwrap();
+        assert_eq!((put.support_price, put.resistance_price), (Some(512.37), None));
+        assert_eq!((call.support_price, call.resistance_price), (None, Some(0.29)));
+
+        let closed = db.update_order_exit(put.id, exit()).unwrap();
+        assert_eq!(closed.support_price, Some(512.37));
+        drop(db);
+
+        let orders = Db::open(path).unwrap().get_orders().unwrap();
+        assert_eq!(orders[0].resistance_price, Some(0.29));
+        assert_eq!(orders[1].support_price, Some(512.37));
+    }
+
+    #[test]
+    fn line_price_is_optional_and_follows_direction() {
+        let db = Db::open(temp_db("optional")).unwrap();
+        let none = db.save_order(new_order("put", json!({}))).unwrap();
+        assert_eq!((none.support_price, none.resistance_price), (None, None));
+
+        let both = json!({"support_price": 500.0, "resistance_price": 600.0});
+        let call = db.save_order(new_order("call", both)).unwrap();
+        assert_eq!((call.support_price, call.resistance_price), (None, Some(600.0)));
+
+        let spread = json!({"spread_type": "spread", "support_price": 500.0});
+        let spread = db.save_order(new_order("put", spread)).unwrap();
+        assert_eq!((spread.support_price, spread.resistance_price), (None, None));
+    }
+
+    #[test]
+    fn rejects_invalid_line_price() {
+        let db = Db::open(temp_db("invalid")).unwrap();
+        for bad in [0.0, -1.0, 512.375] {
+            assert!(db.save_order(new_order("put", json!({"support_price": bad}))).is_err(), "{bad}");
+        }
+        assert!(db.get_orders().unwrap().is_empty());
+    }
+
+    #[test]
+    fn migrates_existing_db_without_losing_records() {
+        let path = temp_db("migrate");
+        let conn = Connection::open(&path).unwrap();
+        // 変更前のアプリが作成するスキーマ
+        conn.execute_batch(
+            "CREATE TABLE orders (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                mode TEXT NOT NULL DEFAULT 'demo', spread_type TEXT NOT NULL DEFAULT 'single',
+                option_type TEXT NOT NULL DEFAULT 'put', entry_date_jst TEXT NOT NULL,
+                entry_date_est TEXT NOT NULL, expiry TEXT NOT NULL, short_strike REAL NOT NULL,
+                long_strike REAL NOT NULL, delta REAL NOT NULL, credit REAL NOT NULL, vix REAL NOT NULL,
+                dte INTEGER NOT NULL, max_loss REAL NOT NULL, verdict TEXT NOT NULL, sp500_vs_20ema TEXT,
+                short_bid REAL, short_ask REAL, long_bid REAL, long_ask REAL, actual_credit REAL,
+                commission REAL, memo TEXT, exit_date_jst TEXT, exit_date_est TEXT, exit_price REAL,
+                exit_memo TEXT, pnl REAL, created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
+            INSERT INTO orders (entry_date_jst, entry_date_est, expiry, short_strike, long_strike,
+                delta, credit, vix, dte, max_loss, verdict, memo, pnl, created_at)
+            VALUES ('j', 'e', '2027-02-19', 700, 695, 0.28, 1.7, 17, 55, 330, 'ok', 'old', 12.5, 'c');",
+        )
+        .unwrap();
+        drop(conn);
+
+        // 2回開いても移行が失敗しないこと
+        drop(Db::open(path.clone()).unwrap());
+        let db = Db::open(path).unwrap();
+        let old = &db.get_orders().unwrap()[0];
+        assert_eq!(old.memo.as_deref(), Some("old"));
+        assert_eq!((old.pnl, old.created_at.as_str()), (Some(12.5), "c"));
+        assert_eq!((old.support_price, old.resistance_price), (None, None));
+
+        let saved = db.save_order(new_order("put", json!({"support_price": 690.5}))).unwrap();
+        assert_eq!(saved.support_price, Some(690.5));
     }
 }

@@ -6,7 +6,7 @@ export type Sp500Ema = 'above' | 'below' | 'unknown'
 export interface Order {
   id: number
   mode: Mode
-  spread_type: 'single'
+  spread_type: 'single' | 'spread'
   option_type: OptionType
   entry_date_jst: string
   entry_date_est: string
@@ -33,6 +33,8 @@ export interface Order {
   exit_memo?: string
   pnl?: number
   created_at: string
+  support_price?: number | null     // プット: ユーザーが判断したサポートライン（USD）
+  resistance_price?: number | null  // コール: ユーザーが判断した抵抗ライン（USD）
 }
 
 export interface VixData {
@@ -77,7 +79,12 @@ export const RULES = {
   TAKE_PROFIT_PCT: 0.50,      // 利益50%で決済
   DTE_EXIT: 21,
   CONSECUTIVE_LOSS_STOP: 3,
-  DEFAULT_COMMISSION: 4.46,   // 1スプレッド往復 (概算)
+  SPREAD_COMMISSION: 8.92,    // 1スプレッド往復 (概算)
+  SINGLE_COMMISSION: 4.36,    // シングル1枚往復 (概算)
+  FOMC_BLACKOUT_SPREAD: 25,   // FOMCの25日前から新規休止
+  FOMC_BLACKOUT_SINGLE: 7,
+  OI_MIN: 100,                // 週満期の各レッグ建玉
+  BOOK_WIDTH_MAX: 0.04,       // 週満期の各レッグ板幅（中値比）
 } as const
 
 // FOMC回避日（米国東部時間の日付）
