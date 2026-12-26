@@ -39,6 +39,15 @@ XSPオプションのエントリー前に採用ルールを確認し、取引�
 - 月次損益、連敗数、停止状態の表示
 - CSV出力（デモ／実トレードの表示中の記録。Macアプリは「ダウンロード」フォルダに保存し、同名のファイルは上書きしない）
 
+### Obsidianへの保存（Macアプリ・デモのみ）
+
+- 保存先: `~/github/obsidian-invest/invest/020_セカンドブレイン/投資/`（`src-tauri/src/vault.rs` の `NOTE_DIR`）
+- エントリーで1取引1ノートを作成し、返済で同じノートを `Exit` にして返済記録と損益を追記します。
+- ノートは本文の「記録マーカー」で特定するので、ファイル名は変更できます。マーカー行は消さないでください。
+- アプリで記録を削除しても、ノートは残ります。
+- 実トレードは保存しません。Gitのコミットとプッシュはアプリでは行いません。
+- 保存に失敗しても、アプリ内の記録は残ります。
+
 ### ルール・参考
 
 採用ルール、FOMCで避ける日、実践上の注意点を表示します。
@@ -126,6 +135,6 @@ src/                 画面（React + TypeScript）
   api.ts             保存、CSV出力、外部データ取得
   dialog.ts          アプリ内ダイアログ
   components/        各画面の部品
-src-tauri/src/       Rust（db.rs がSQLiteの保存と移行、export.rs がCSV保存）
+src-tauri/src/       Rust（db.rs がSQLiteの保存と移行、export.rs がCSV保存、vault.rs がObsidian保存）
 tests/               logic.ts のテスト
 ```

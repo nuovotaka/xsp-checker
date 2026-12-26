@@ -1,5 +1,6 @@
 use crate::db::{Db, ExitData, NewOrder, Order};
 use crate::feargreed::{fetch_fear_greed, FearGreedResult};
+use crate::vault::{self, Check};
 use crate::vix::{fetch_vix, VixResult};
 use serde_json::Value;
 use std::sync::Mutex;
@@ -68,6 +69,30 @@ pub fn save_csv(app: AppHandle, file_name: String, content: String) -> Result<St
     let dir = app.path().download_dir().map_err(|e| e.to_string())?;
     crate::export::write_csv(&dir, &file_name, &content)
         .map(|path| path.display().to_string())
+        .map_err(|e| format!("{e:#}"))
+}
+
+// ---- Obsidian 保存 ----
+
+/// 記録済みの取引を vault のノートに反映する。実トレードは None
+#[tauri::command]
+pub fn sync_vault(
+    app: AppHandle,
+    state: State<AppState>,
+    id: i64,
+    checks: Vec<Check>,
+    commission: f64,
+) -> Result<Option<String>, String> {
+    let order = state
+        .db
+        .lock()
+        .unwrap()
+        .get_order_by_id(id)
+        .map_err(|e| format!("{e:#}"))?
+        .ok_or("取引が見つかりません")?;
+    let dir = app.path().home_dir().map_err(|e| e.to_string())?.join(vault::NOTE_DIR);
+    vault::sync(&dir, &order, &checks, commission)
+        .map(|path| path.map(|p| p.display().to_string()))
         .map_err(|e| format!("{e:#}"))
 }
 

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import type { Mode, OptionType, VixData, Order } from '../types'
+import type { Mode, OptionType, VixData, Order, CheckItem } from '../types'
 import { RULES } from '../types'
 import {
   calcDte, calcMaxLoss, calcCreditTarget, calc21DteDate,
@@ -14,7 +14,7 @@ import { notify, ask } from '../dialog'
 interface Props {
   vixData: VixData | null
   orders: Order[]
-  onEntry: (data: EntryData) => void
+  onEntry: (data: EntryData, checks: CheckItem[]) => void
 }
 
 export interface EntryData {
@@ -236,7 +236,7 @@ export default function EntryForm({ vixData, orders, onEntry }: Props) {
       memo: memo || undefined,
       support_price: isSingle && !isCall ? linePrice.value : undefined,
       resistance_price: isCall ? linePrice.value : undefined,
-    })
+    }, checks)
   }
 
   return (

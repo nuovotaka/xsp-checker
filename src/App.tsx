@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
-import type { VixData, FearGreedData, Order, Mode } from './types'
-import { getOrders, saveOrder, deleteOrder, updateOrderExit, fetchVix, fetchFearGreed } from './api'
+import type { VixData, FearGreedData, Order, Mode, CheckItem } from './types'
+import { getOrders, saveOrder, deleteOrder, updateOrderExit, fetchVix, fetchFearGreed, syncVault } from './api'
 import FearGreedGauge from './components/FearGreedGauge'
 import VixGauge from './components/VixGauge'
 import EntryForm from './components/EntryForm'
@@ -65,13 +65,23 @@ export default function App() {
   const openOrders = orders.filter(o => !o.exit_date_jst)
   const openOrder = openOrders.length > 0 ? openOrders[0] : null
 
+  // vaultへの保存。失敗してもアプリの記録は残っている
+  async function saveNote(order: Order, done: string, checks?: CheckItem[]) {
+    try {
+      const path = await syncVault(order, checks)
+      notify(path ? `${done}\nObsidianに保存しました` : done)
+    } catch (e) {
+      notify(`${done}\nただしObsidianへの保存に失敗しました: ${e}`)
+    }
+  }
+
   // エントリー処理
-  async function handleEntry(data: EntryData) {
+  async function handleEntry(data: EntryData, checks: CheckItem[]) {
     try {
       const saved = await saveOrder(data)
       setOrders(prev => [saved, ...prev])
-      notify('エントリーを記録しました')
       setTab('history')
+      await saveNote(saved, 'エントリーを記録しました', checks)
     } catch (e) {
       notify(`記録に失敗しました: ${e}`)
     }
@@ -99,8 +109,9 @@ export default function App() {
         pnl: order.pnl ?? 0,
       })
       setOrders(prev => prev.map(o => o.id === updated.id ? updated : o))
+      await saveNote(updated, '返済を記録しました')
     } catch (e) {
-      // ローカルストレージフォールバックでは直接更新済み
+      notify(`返済の記録に失敗しました: ${e}`)
       setOrders(await getOrders())
     }
   }

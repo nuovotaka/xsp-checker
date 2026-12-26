@@ -268,7 +268,7 @@ impl Db {
         self.get_order_by_id(id)?.context("UPDATE後の取得失敗")
     }
 
-    fn get_order_by_id(&self, id: i64) -> Result<Option<Order>> {
+    pub fn get_order_by_id(&self, id: i64) -> Result<Option<Order>> {
         self.conn
             .query_row("SELECT * FROM orders WHERE id = ?1", [id], |row| {
                 Ok(Order {

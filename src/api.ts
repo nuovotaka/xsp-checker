@@ -3,7 +3,8 @@
  * Tauriアプリ内では invoke() でRustバックエンドを呼び出す。
  * ブラウザ（npm run dev:web）では直接フェッチするフォールバックを使う。
  */
-import type { Order, VixData, FearGreedData } from './types'
+import type { Order, VixData, FearGreedData, CheckItem } from './types'
+import { commissionOf } from './logic'
 
 // Tauriコンテキスト判定（window.__TAURI_INTERNALS__ の有無で判断）
 function isTauri(): boolean {
@@ -63,6 +64,16 @@ export async function updateOrderExit(
   _localOrders[idx] = { ..._localOrders[idx], ...exitData }
   _persist()
   return _localOrders[idx]
+}
+
+// ---- Obsidian 保存 ----
+
+/** Macアプリでデモ取引をvaultのノートに反映する。保存した場合はパスを返す */
+export async function syncVault(order: Order, checks: CheckItem[] = []): Promise<string | null> {
+  if (!isTauri() || order.mode !== 'demo') return null
+  return tauriInvoke<string | null>('sync_vault', {
+    id: order.id, checks, commission: commissionOf(order),
+  })
 }
 
 // ---- CSV出力 ----
